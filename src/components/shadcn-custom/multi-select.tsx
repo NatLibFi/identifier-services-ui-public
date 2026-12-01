@@ -33,8 +33,9 @@ import {
   CommandSeparator,
 } from '@/components/shadcn/command';
 
-// Component customization for @natlibfi: Added translation hook
+// Component customization for @natlibfi: Added translation hook and environmenta hook
 import useTranslation from '@/hooks/useTranslation';
+import useApplicationConfiguration from '@/hooks/useApplicationConfiguration';
 
 /**
  * Animation types and configurations
@@ -347,6 +348,7 @@ export const MultiSelect = React.forwardRef<MultiSelectRef, MultiSelectProps>(
     // @natlibfi customiaztion: added translate function
     // all {t('')} -definitions from here onwards are customizations to the original component
     const { translate: t } = useTranslation();
+    const { isProductionEnvironment } = useApplicationConfiguration();
 
     const [selectedValues, setSelectedValues] =
       React.useState<string[]>(defaultValue);
@@ -562,7 +564,7 @@ export const MultiSelect = React.forwardRef<MultiSelectRef, MultiSelectProps>(
           uniqueOptions.push(option);
         }
       });
-      if (process.env.NODE_ENV === 'development' && duplicates.length > 0) {
+      if (!isProductionEnvironment && duplicates.length > 0) {
         const action = deduplicateOptions
           ? 'automatically removed'
           : 'detected';
@@ -578,19 +580,19 @@ export const MultiSelect = React.forwardRef<MultiSelectRef, MultiSelectProps>(
         );
       }
       return deduplicateOptions ? uniqueOptions : allOptions;
-    }, [options, deduplicateOptions, isGroupedOptions]);
+    }, [options, deduplicateOptions, isGroupedOptions, isProductionEnvironment]);
 
     const getOptionByValue = React.useCallback(
       (value: string): MultiSelectOption | undefined => {
         const option = getAllOptions().find((option) => option.value === value);
-        if (!option && process.env.NODE_ENV === 'development') {
+        if (!option && !isProductionEnvironment) {
           console.warn(
             `MultiSelect: Option with value "${value}" not found in options list`
           );
         }
         return option;
       },
-      [getAllOptions]
+      [getAllOptions, isProductionEnvironment]
     );
 
     const filteredOptions = React.useMemo(() => {

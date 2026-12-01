@@ -151,6 +151,7 @@ function MonographPublicationForm() {
 
   // Watchers that affect which fields should be rendered and allow displaying errors through useEffect
   // See docs at: https://react-hook-form.com/docs/useform/watch
+  // eslint-disable-next-line react-hooks/incompatible-library
   const watchPublishedBefore = watch('publishedBefore');
   const watchPublicationType = watch('publicationType');
   const watchPublicationFormat = watch('publicationFormat');
